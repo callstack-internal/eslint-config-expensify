@@ -1,5 +1,5 @@
 /* eslint-disable es/no-nullish-coalescing-operators, rulesdir/prefer-underscore-method -- Node-only tooling, so modern syntax and native array methods are fine */
-/** Maps oxlint's rule names back to ESLint's rule IDs, which `eslint-disable` comments and a repo's baseline of known findings use. */
+/** Maps oxlint's rule names back to ESLint's rule IDs, which a repo's baseline of known findings uses. */
 import {REBUILD_RULES_JSON, hostedRuleIDsByName} from './generated-rules.js';
 import {getPluginRules} from './hosting.js';
 

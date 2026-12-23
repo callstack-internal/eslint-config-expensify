@@ -6,7 +6,6 @@
 import {createRequire} from 'node:module';
 import path from 'node:path';
 
-import {withEslintDirectiveIDs} from './eslint-directives.js';
 import {HOSTED_PLUGIN_PACKAGES, STUBBED_PARSER_SERVICES} from './tables.js';
 
 const require = createRequire(import.meta.url);
@@ -101,8 +100,7 @@ function withStubbedParserServices(rule) {
 }
 
 /**
- * Loads one ESLint plugin rule as a hosted rule, so `eslint-disable` comments with its ESLint ID apply to it. A repo that wraps
- * or adds hosted rules builds its own `hosted` plugin from this.
+ * Loads one ESLint plugin rule as a hosted rule. A repo that adds hosted rules builds its own `hosted` plugin from this.
  * @param {string} ruleID the ESLint rule ID, like `react/jsx-no-bind`
  * @param {Record<string, import('eslint').Rule.RuleModule>} [pluginRules] the `rules` of a plugin this package does not list
  * (like eslint-plugin-storybook), which the repo imports itself. By default the rule comes from the plugins this package lists.
@@ -114,7 +112,7 @@ function hostRule(ruleID, pluginRules) {
     if (!rule) {
         throw new Error(`The "${prefix}" plugin has no rule named "${name}".`);
     }
-    return withEslintDirectiveIDs(STUBBED_PARSER_SERVICES.has(ruleID) ? withStubbedParserServices(rule) : rule, ruleID);
+    return STUBBED_PARSER_SERVICES.has(ruleID) ? withStubbedParserServices(rule) : rule;
 }
 
 export {

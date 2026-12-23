@@ -407,8 +407,7 @@ async function convertPresets(presetBlocks, {transformRule, withNursery = false}
         jsPlugins: [...specifiers].map(specifier => ({name: getJsPluginName(specifier), specifier: resolvePackage(specifier)})),
         categories: migrated.categories,
 
-        // reportUnusedDisableDirectives stays off, see the README.
-        options: {typeAware: true},
+        options: {typeAware: true, reportUnusedDisableDirectives: 'error'},
         ignorePatterns: migrated.ignorePatterns,
         env: migrated.env,
         globals: migrated.globals,

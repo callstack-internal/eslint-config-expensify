@@ -96,9 +96,9 @@ export default await buildOxlintConfig({
 });
 ```
 
-`toEslintRuleID()` turns oxlint's name for a finding, like `hosted(prefer-default-export)`, back into the ESLint rule ID, so baselines keep using ESLint IDs. `eslint-disable` comments with ESLint IDs work for `core/` and `hosted/` rules too.
+`toEslintRuleID()` turns oxlint's name for a finding, like `hosted(prefer-default-export)`, back into the ESLint rule ID, so baselines keep using ESLint IDs. A disable comment for a `core/` or `hosted/` rule uses that name, like `eslint-disable-next-line hosted/prefer-default-export`.
 
-Unused `eslint-disable` comments are not reported, although the presets ask for it (`reportUnusedDisableDirectives`). The check would flag comments that hide a `core/` or `hosted/` finding, because `oxlint/eslint-directives.js` removes it first. It can be enabled once repos use oxlint-style comments and that file is removed.
+Unused disable comments are reported as errors (`reportUnusedDisableDirectives`), as the presets ask.
 
 ### Changing rules
 

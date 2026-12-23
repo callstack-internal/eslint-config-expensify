@@ -12,7 +12,7 @@ test('the config of all the exported presets loads in oxlint', async () => {
     assert.ok(status === 0 || status === 1, `oxlint exited with ${status}: ${stderr}`);
 });
 
-test('eslint-disable comments with ESLint rule IDs silence hosted, core and native rules', async () => {
+test('disable comments use the oxlint name for hosted and core rules, and unused ones are reported', async () => {
     const code = comment => `import {useEffect} from 'react';
 const value = {};
 ${comment('import/prefer-default-export')}
@@ -23,19 +23,36 @@ export function f() {
     return value['a'];
 }
 `;
+    const oxlintNames = {
+        'import/prefer-default-export': 'hosted/prefer-default-export',
+        'react-hooks/exhaustive-deps': 'react-hooks/exhaustive-deps',
+        'dot-notation': 'core/dot-notation',
+    };
     const config = await buildConfigInProject({presets: ['browser', 'react', 'expensify', 'typescript']});
     const {diagnostics, stderr} = await lintProject(config, {
-        'silenced.js': code(rule => `// eslint-disable-next-line ${rule}`),
+        'silenced.js': code(rule => `// eslint-disable-next-line ${oxlintNames[rule]}`),
+        'old-style.js': code(rule => `// eslint-disable-next-line ${rule}`),
         'loud.js': code(() => '// no directive'),
     });
-    const codesIn = name => diagnostics.filter(diagnostic => diagnostic.filename.endsWith(name)).map(diagnostic => diagnostic.code);
+    const diagnosticsIn = name => diagnostics.filter(diagnostic => diagnostic.filename.endsWith(name));
+    const codesIn = name => diagnosticsIn(name).map(diagnostic => diagnostic.code);
+    const unusedIn = name => diagnosticsIn(name).filter(diagnostic => diagnostic.message.startsWith('Unused eslint-disable directive'));
 
     // The file without comments reports all three rules, so the test can fail
     assert.ok(diagnostics.length > 0, `oxlint did not load the config: ${stderr}`);
     assert.ok(codesIn('loud.js').includes('hosted(prefer-default-export)'), codesIn('loud.js').join(', '));
     assert.ok(codesIn('loud.js').includes('react-hooks(exhaustive-deps)'), codesIn('loud.js').join(', '));
     assert.ok(codesIn('loud.js').includes('core(dot-notation)'), codesIn('loud.js').join(', '));
+
+    // The oxlint names silence all three, and none of those comments is reported as unused
     assert.deepEqual(codesIn('silenced.js').filter(silencedCode => /prefer-default-export|exhaustive-deps|dot-notation/.test(silencedCode)), []);
+    assert.deepEqual(unusedIn('silenced.js'), []);
+
+    // The ESLint ID still works for the native rule, but not for the hosted and core rules: those report, and their comments are unused
+    assert.ok(codesIn('old-style.js').includes('hosted(prefer-default-export)'), codesIn('old-style.js').join(', '));
+    assert.ok(codesIn('old-style.js').includes('core(dot-notation)'), codesIn('old-style.js').join(', '));
+    assert.ok(!codesIn('old-style.js').includes('react-hooks(exhaustive-deps)'), codesIn('old-style.js').join(', '));
+    assert.equal(unusedIn('old-style.js').length, 2);
 });
 
 test('a repo override can turn off a typescript/ rule, or a React Compiler rule by its react-hooks/ name, for its file only', async () => {
