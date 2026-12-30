@@ -78,7 +78,7 @@ Options:
     - Presets whose blocks target locations or no files (`jest`, `scripts`, `formatting`, ...): `files` replaces the `files` of each block, like `{...block, files}`. For example `{preset: 'jest', files: ['tests/**']}`.
     - Presets for file types (`typescript`, `browser`, `node`: their blocks are for `**/*.ts`, `**/*.js` and the like) and `react` (oxlint has no per-file settings) cannot be limited to files, and the build throws.
 - `ignorePatterns`, `env`, `globals`, `settings`, `jsPlugins`, `overrides`: the repo's own config, added after the presets. In `overrides`, write a rule that runs as `core/` or `hosted/` with that prefix. A rule named as ESLint spells it (like `import/prefer-default-export`) fails with the name to use, and any other wrong name fails with oxlint's own error.
-- `plugins: {hosted, rulesdir}`: a repo's own plugin file in place of ours, to add rules or wrap one. Build it from the `rules` of `eslint-config-expensify/oxlint/plugins/hosted` or `.../rulesdir` and `hostRule()` from `eslint-config-expensify/oxlint/utils`.
+- `plugins: {hosted, rulesdir}`: a repo's own plugin file in place of ours, to add rules. Build it from the `rules` of `eslint-config-expensify/oxlint/plugins/hosted` or `.../rulesdir` and `hostRule()` from `eslint-config-expensify/oxlint/utils`.
 - `transformRule(ruleID, entry)`: rename (`[newID, entry]`) or drop (`null`) a preset rule before it is converted.
 - `withNursery`: also use oxlint's experimental (nursery) rules where it has them. `import/export` and `import/named` always use oxlint's version.
 
@@ -96,11 +96,11 @@ export default await buildOxlintConfig({
 });
 ```
 
-`toEslintRuleID()` turns oxlint's name for a finding, like `hosted(prefer-default-export)`, back into the ESLint rule ID, so baselines keep using ESLint IDs. A disable comment for a `core/` or `hosted/` rule uses that name, like `eslint-disable-next-line hosted/prefer-default-export`.
+`toEslintRuleID()` turns oxlint's name for a finding, like `hosted(prefer-default-export)`, back into the ESLint rule ID, so baselines keep using ESLint IDs.
 
 `hosted/naming-convention` runs the TypeScript preset's syntax-only checks using Oxlint's AST and `tsrs`'s identifier scanner. The documented `objectLiteralProperty` override above also uses this implementation. Other options fall back to the existing hosted `typescript-eslint` rule and its parser-service limitations.
 
-Unused disable comments are reported as errors (`reportUnusedDisableDirectives`), as the presets ask.
+A disable comment for a `core/` or `hosted/` rule must use that name, like `eslint-disable-next-line hosted/prefer-default-export`. With the ESLint ID it hides nothing. Rules oxlint runs itself keep their ESLint names in comments. Unused disable comments are reported as errors (`reportUnusedDisableDirectives`).
 
 ### Changing rules
 

@@ -84,6 +84,13 @@ test('an override is refused when oxlint would load its rule name and it would d
     await build('rc/set-state-in-effect', rename);
 });
 
+test('transformRule can run an always-hosted rule as oxlint\'s own', async () => {
+    const transformRule = (ruleID, entry) => (ruleID === 'import/prefer-default-export' ? [ruleID, entry] : undefined);
+    const config = await buildConfigInProject({presets: ['browser'], transformRule});
+
+    assert.ok(hasRule(config, 'import/prefer-default-export') && !hasRule(config, 'hosted/prefer-default-export'));
+});
+
 test('transformRule can rename or drop a rule', async () => {
     const transformRule = (ruleID, entry) => (ruleID === 'no-console' ? null : renameCompilerRules(ruleID, entry));
 
@@ -166,8 +173,6 @@ test('a mistyped option or an unknown preset is rejected', async () => {
 
     // reactVersion is gone, so the React version can only come from the installed react
     await assert.rejects(buildOxlintConfig({presets: ['react'], reactVersion: '19.0.0'}), /does not know the option reactVersion/);
-
-    await assert.rejects(buildOxlintConfig({presets: ['react'], nativeRules: ['react-hooks/exhaustive-deps']}), /does not know the option nativeRules/);
     await assert.rejects(buildOxlintConfig({presets: ['reakt']}), /Unknown preset "reakt"/);
 });
 

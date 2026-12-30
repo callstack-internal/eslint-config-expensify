@@ -44,7 +44,7 @@ export function f() {
     assert.ok(codesIn('loud.js').includes('react-hooks(exhaustive-deps)'), codesIn('loud.js').join(', '));
     assert.ok(codesIn('loud.js').includes('core(dot-notation)'), codesIn('loud.js').join(', '));
 
-    // The oxlint names silence all three, and none of those comments is reported as unused
+    // The oxlint names silence the hosted, native and core rules, and none of those comments is reported as unused
     assert.deepEqual(codesIn('silenced.js').filter(silencedCode => /prefer-default-export|exhaustive-deps|dot-notation/.test(silencedCode)), []);
     assert.deepEqual(unusedIn('silenced.js'), []);
 
@@ -52,7 +52,7 @@ export function f() {
     assert.ok(codesIn('old-style.js').includes('hosted(prefer-default-export)'), codesIn('old-style.js').join(', '));
     assert.ok(codesIn('old-style.js').includes('core(dot-notation)'), codesIn('old-style.js').join(', '));
     assert.ok(!codesIn('old-style.js').includes('react-hooks(exhaustive-deps)'), codesIn('old-style.js').join(', '));
-    assert.equal(unusedIn('old-style.js').length, 2);
+    assert.deepEqual(unusedIn('old-style.js').map(diagnostic => diagnostic.severity), ['error', 'error']);
 });
 
 test('a repo override can turn off a typescript/ rule, or a React Compiler rule by its react-hooks/ name, for its file only', async () => {

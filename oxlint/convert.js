@@ -279,14 +279,15 @@ function replaySkippedRules(blocks, replayedRuleIDs) {
  * Renames and fixes the rules of one block @oxlint/migrate produced, so oxlint accepts them and they behave as in ESLint.
  * @param {Record<string, unknown>} rules
  * @param {boolean} isTypeScriptBlock whether the block applies to TypeScript files
+ * @param {Set<string>} [alwaysHosted] the ESLint rule IDs that run as `hosted/` and so are skipped here
  * @returns {Record<string, unknown>}
  */
-function translateRules(rules, isTypeScriptBlock) {
+function translateRules(rules, isTypeScriptBlock, alwaysHosted = ALWAYS_HOSTED) {
     const out = {};
     for (const [ruleID, entry] of Object.entries(rules ?? {})) {
         // ALWAYS_HOSTED rules come back as `hosted/` through replaySkippedRules, and DROPPED_RULES do not run at all.
         // @oxlint/migrate writes react-hooks rules under `react/`, so both IDs are checked.
-        if (withReactHooksID(ruleID).some(id => ALWAYS_HOSTED.has(id) || DROPPED_RULES[id])) {
+        if (withReactHooksID(ruleID).some(id => alwaysHosted.has(id) || DROPPED_RULES[id])) {
             continue;
         }
         if (STAND_INS[ruleID]) {

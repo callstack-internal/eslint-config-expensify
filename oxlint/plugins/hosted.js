@@ -2,7 +2,7 @@
 /**
  * ESLint plugin rules run from their own code under `hosted/`, because oxlint has no version of them or its version reports
  * differently. generated/rules.json lists them, and they share one `hosted` name since oxlint keeps most plugin names for its own
- * rules. A repo that adds or wraps hosted rules builds its own `hosted` plugin from `rules` and `hostRule` (oxlint/utils) and
+ * rules. A repo that adds hosted rules builds its own `hosted` plugin from `rules` and `hostRule` (oxlint/utils) and
  * passes it as `plugins.hosted`.
  */
 import {hostedRuleIDsByName} from '../generated-rules.js';

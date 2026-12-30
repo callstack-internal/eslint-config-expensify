@@ -1,8 +1,5 @@
 import type {Rule} from 'eslint';
 
-/** ESLint rule IDs that run as `hosted/<name>` even though oxlint has its own version. */
-export const alwaysHostedRuleIDs: string[];
-
 /** The React Compiler rules of eslint-plugin-react-hooks: every rule except `rules-of-hooks` and `exhaustive-deps`. */
 export const reactCompilerRuleNames: string[];
 

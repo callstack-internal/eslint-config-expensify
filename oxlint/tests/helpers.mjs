@@ -56,7 +56,7 @@ async function buildConfigInProject(options, {react = true} = {}) {
 /**
  * Runs oxlint on a project that has an oxlintrc.json, without blocking, so several projects can be linted at once.
  * @param {string} directory
- * @returns {Promise<{status: number, loaded: boolean, stderr: string, diagnostics: Array<{code: string, filename: string, message: string, line?: number}>}>}
+ * @returns {Promise<{status: number, loaded: boolean, stderr: string, diagnostics: Array<{code: string, filename: string, message: string, severity: string, line?: number}>}>}
  * the diagnostics, with codes like `eslint(eqeqeq)`. `loaded` is false when oxlint rejected the config, which prints no JSON
  */
 function runOxlint(directory) {
@@ -74,9 +74,9 @@ function runOxlint(directory) {
             let loaded = false;
             try {
                 diagnostics = JSON.parse(stdout).diagnostics.map(({
-                    code, filename, message, labels,
+                    code, filename, message, severity, labels,
                 }) => ({
-                    code, filename, message, line: labels?.[0]?.span?.line,
+                    code, filename, message, severity, line: labels?.[0]?.span?.line,
                 }));
                 loaded = true;
             } catch {
