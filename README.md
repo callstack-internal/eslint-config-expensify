@@ -98,6 +98,8 @@ export default await buildOxlintConfig({
 
 `toEslintRuleID()` turns oxlint's name for a finding, like `hosted(prefer-default-export)`, back into the ESLint rule ID, so baselines keep using ESLint IDs. A disable comment for a `core/` or `hosted/` rule uses that name, like `eslint-disable-next-line hosted/prefer-default-export`.
 
+`hosted/naming-convention` runs the TypeScript preset's syntax-only checks using Oxlint's AST and `tsrs`'s identifier scanner. The documented `objectLiteralProperty` override above also uses this implementation. Other options fall back to the existing hosted `typescript-eslint` rule and its parser-service limitations.
+
 Unused disable comments are reported as errors (`reportUnusedDisableDirectives`), as the presets ask.
 
 ### Changing rules
