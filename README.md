@@ -55,10 +55,10 @@ export default defineConfig([
 
 `eslint-config-expensify/oxlint` builds an [oxlint](https://oxc.rs) config from the presets you would list in an ESLint config. Rules oxlint cannot run itself still run, from ESLint's own code, as `core/<rule>` (ESLint core rules) and `hosted/<rule>` (plugin rules).
 
-Install `oxlint`, `@oxlint/migrate` and `oxlint-tsgolint` next to this package. They are optional peer dependencies, so repos that only use the ESLint presets do not get them. See `peerDependencies` for supported versions.
+Install `oxlint` and `@oxlint/migrate` next to this package. They are optional peer dependencies, so repos that only use the ESLint presets do not get them. See `peerDependencies` for supported versions. Type-aware rules run through `tsrs-lint`, which comes with this package.
 
 ```sh
-npm install --save-dev oxlint @oxlint/migrate oxlint-tsgolint
+npm install --save-dev oxlint @oxlint/migrate
 ```
 
 ```js

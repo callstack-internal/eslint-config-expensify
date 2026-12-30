@@ -61,9 +61,8 @@ async function buildConfigInProject(options, {react = true} = {}) {
  */
 function runOxlint(directory) {
     return new Promise((resolve, reject) => {
-        // Lets oxlint find tsgolint even when the project has no node_modules
-        const tsgolint = require.resolve(`@oxlint-tsgolint/${process.platform}-${process.arch}/tsgolint`, {paths: [packageDirectory]});
-        const env = {...process.env, OXLINT_TSGOLINT_PATH: tsgolint};
+        // Lets oxlint find tsrs-lint even when the project has no node_modules
+        const env = {...process.env, OXLINT_TSGOLINT_PATH: `${packageDirectory}node_modules/.bin/tsrs-lint`};
         execFile(OXLINT_BINARY, ['-c', 'oxlintrc.json', '--format=json', '.'], {cwd: directory, env, maxBuffer: 64 * 1024 * 1024}, (error, stdout, stderr) => {
             // A number is the exit code (1 when oxlint reports), anything else means oxlint did not start
             if (error && typeof error.code !== 'number') {
