@@ -68,13 +68,15 @@ function getESLintIDs(rule) {
 
 /**
  * Throws when an override names a rule by a name that oxlint loads without complaint but under which the rule does not run, so
- * the override would do nothing: the ESLint ID of a rule that runs as `core/`, `hosted/` or under the name `transformRule` gave it.
+ * the override would do nothing: the ESLint ID of a rule that runs as `core/`, `hosted/` or under the name `transformRule` gave it,
+ * or the `hosted/` name of a rule `transformRule` renamed.
  * Any other wrong name, like a `hosted/` rule that does not exist, is left to oxlint, which refuses to load the config.
  * @param {string} rule
  * @param {{replayedRuleIDs: Map<string, string>, renamedRuleIDs: Map<string, string>}} context
  */
 function checkRuleName(rule, {replayedRuleIDs, renamedRuleIDs}) {
-    const runningName = getESLintIDs(rule).map(id => replayedRuleIDs.get(id) ?? renamedRuleIDs.get(id)).find(Boolean);
+    const renamedFrom = [...renamedRuleIDs.keys()].filter(id => replayedRuleIDs.get(id) === rule);
+    const runningName = [...getESLintIDs(rule), ...renamedFrom].map(id => renamedRuleIDs.get(id) ?? replayedRuleIDs.get(id)).find(Boolean);
     if (runningName && runningName !== rule) {
         throw new Error(`The config sets "${rule}", but this rule runs as "${runningName}". Use that name instead.`);
     }

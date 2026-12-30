@@ -68,6 +68,7 @@ test('an override is refused when oxlint would load its rule name and it would d
     });
     const rename = {transformRule: renameCompilerRules};
     const renameTypeScript = {transformRule: ruleID => (ruleID === '@typescript-eslint/no-explicit-any' ? ['rc/no-explicit-any', 'error'] : undefined)};
+    const makeNative = {transformRule: (ruleID, entry) => (ruleID === 'import/prefer-default-export' ? [ruleID, entry] : undefined)};
 
     // A rule that runs as core/ or hosted/, named as ESLint does, or with another prefix oxlint accepts
     await assert.rejects(build('dot-notation'), /runs as "core\/dot-notation"/);
@@ -77,11 +78,13 @@ test('an override is refused when oxlint would load its rule name and it would d
 
     await assert.rejects(build('react-hooks/set-state-in-effect', rename), /runs as "rc\/set-state-in-effect"/);
     await assert.rejects(build('typescript/no-explicit-any', renameTypeScript), /runs as "rc\/no-explicit-any"/);
+    await assert.rejects(build('hosted/prefer-default-export', makeNative), /runs as "import\/prefer-default-export"/);
 
     // The names the rules run under are not refused
     await build('hosted/jsx-no-constructed-context-values');
     await build('react/exhaustive-deps');
     await build('rc/set-state-in-effect', rename);
+    await build('import/prefer-default-export', makeNative);
 });
 
 test('transformRule can run an always-hosted rule as oxlint\'s own', async () => {
